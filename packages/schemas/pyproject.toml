@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lindner-schemas"
+version = "0.1.0"
+description = "Pydantic data models for the Lindner Bid Intelligence Platform"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["lindner_schemas"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

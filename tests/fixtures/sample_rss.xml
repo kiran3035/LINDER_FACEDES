@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>State Procurement Opportunities</title>
+    <link>https://procurement.example.gov/opportunities</link>
+    <description>Active solicitations from the State Procurement Office</description>
+    <lastBuildDate>Fri, 06 Mar 2026 08:00:00 GMT</lastBuildDate>
+
+    <item>
+      <title>RFP-2026-0042: Curtain Wall System for New Justice Center</title>
+      <link>https://procurement.example.gov/solicitations/rfp-2026-0042</link>
+      <description>
+        The Department of General Services invites qualified firms to submit proposals
+        for design and installation of a unitized curtain wall system for the new
+        Riverside Justice Center. Estimated project value: $2,400,000.
+        Due date: April 15, 2026. Contact: procurement@example.gov
+      </description>
+      <pubDate>Mon, 02 Mar 2026 09:00:00 GMT</pubDate>
+      <guid>https://procurement.example.gov/solicitations/rfp-2026-0042</guid>
+    </item>
+
+    <item>
+      <title>IFB-2026-0019: Office Furniture Supply</title>
+      <link>https://procurement.example.gov/solicitations/ifb-2026-0019</link>
+      <description>
+        Invitation for bids for supply and delivery of office furniture to
+        multiple state agency locations. Estimated value: $180,000.
+        Due date: March 30, 2026.
+      </description>
+      <pubDate>Tue, 03 Mar 2026 10:30:00 GMT</pubDate>
+      <guid>https://procurement.example.gov/solicitations/ifb-2026-0019</guid>
+    </item>
+
+    <item>
+      <title>RFQ-2026-0088: Glass Facade Inspection Services</title>
+      <link>https://procurement.example.gov/solicitations/rfq-2026-0088</link>
+      <description>
+        Request for qualifications from licensed facade engineering firms to
+        perform inspection and condition assessment of glazed curtain wall systems
+        on five state-owned buildings. Estimated value: $320,000.
+        Responses due: March 25, 2026.
+      </description>
+      <pubDate>Wed, 04 Mar 2026 14:00:00 GMT</pubDate>
+      <guid>https://procurement.example.gov/solicitations/rfq-2026-0088</guid>
+    </item>
+
+    <item>
+      <title>RFP-2026-0031: IT Infrastructure Upgrade</title>
+      <link>https://procurement.example.gov/solicitations/rfp-2026-0031</link>
+      <description>
+        Proposals are sought for network infrastructure upgrade including
+        servers, switches, and cabling for state data center.
+        Estimated value: $1,500,000. Due: April 5, 2026.
+      </description>
+      <pubDate>Thu, 05 Mar 2026 11:00:00 GMT</pubDate>
+      <guid>https://procurement.example.gov/solicitations/rfp-2026-0031</guid>
+    </item>
+
+  </channel>
+</rss>

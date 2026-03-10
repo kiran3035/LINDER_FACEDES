@@ -1,0 +1,93 @@
+version: "3.9"
+
+# ============================================================
+# Local development stack
+# Mimics GCP services with local equivalents
+# Run: docker compose up --build
+# ============================================================
+
+services:
+  # ---- Firestore Emulator ----
+  firestore:
+    image: gcr.io/google.com/cloudsdktool/cloud-sdk:emulators
+    command: gcloud emulators firestore start --host-port=0.0.0.0:8080
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---- FastAPI Backend ----
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=dev
+      - LOG_FORMAT=text
+      - LOG_LEVEL=DEBUG
+      - JWT_SECRET_KEY=local-dev-secret-not-for-production
+      - USE_LOCAL_STORAGE=true
+      - LOCAL_STORAGE_PATH=/app/storage
+      - USE_FIRESTORE_EMULATOR=true
+      - FIRESTORE_EMULATOR_HOST=firestore:8080
+      - GCP_PROJECT_ID=local-dev-project
+      - API_CORS_ORIGINS=http://localhost:3000,http://web:3000
+    volumes:
+      - local_storage:/app/storage
+      - ./apps/api:/app
+    depends_on:
+      firestore:
+        condition: service_healthy
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  # ---- Next.js Frontend ----
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: builder  # Use builder stage for dev (includes hot reload)
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NODE_ENV=development
+    volumes:
+      - ./apps/web/src:/app/src
+    depends_on:
+      - api
+    command: ["npm", "run", "dev"]
+
+  # ---- Worker (for manual job runs) ----
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    environment:
+      - ENVIRONMENT=dev
+      - LOG_FORMAT=text
+      - LOG_LEVEL=DEBUG
+      - USE_LOCAL_STORAGE=true
+      - LOCAL_STORAGE_PATH=/app/storage
+      - USE_FIRESTORE_EMULATOR=true
+      - FIRESTORE_EMULATOR_HOST=firestore:8080
+      - GCP_PROJECT_ID=local-dev-project
+      - ENABLE_AI_ENRICHMENT=false
+      - MAX_CRAWL_PAGES_PER_SOURCE=5
+    volumes:
+      - local_storage:/app/storage
+      - ./apps/worker:/app
+      - ./packages:/packages
+    depends_on:
+      firestore:
+        condition: service_healthy
+    # Workers are run on-demand, not as a long-running service
+    profiles: ["worker"]
+    command: ["python", "-m", "jobs.entrypoint", "--job", "crawl"]
+
+volumes:
+  local_storage:

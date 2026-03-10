@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lindner-config"
+version = "0.1.0"
+description = "Centralized configuration for the Lindner Bid Intelligence Platform"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "google-cloud-secret-manager>=2.18.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["lindner_config"]

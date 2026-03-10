@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lindner-worker"
+version = "0.1.0"
+description = "Background job workers for Lindner Bid Intelligence"
+requires-python = ">=3.11"
+dependencies = [
+    "lindner-schemas>=0.1.0",
+    "lindner-config>=0.1.0",
+    "lindner-logging>=0.1.0",
+    "lindner-storage>=0.1.0",
+    "lindner-connectors>=0.1.0",
+    "lindner-parser>=0.1.0",
+    "lindner-normalizer>=0.1.0",
+    "lindner-dedupe>=0.1.0",
+    "lindner-scoring>=0.1.0",
+    "lindner-ai>=0.1.0",
+    "lindner-alerts>=0.1.0",
+    "google-cloud-pubsub>=2.20.0",
+    "google-cloud-firestore>=2.14.0",
+    "google-cloud-storage>=2.14.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["jobs"]

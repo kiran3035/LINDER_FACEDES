@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.eggs/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Secrets - NEVER commit these
+.env
+*.env.local
+secrets/
+credentials.json
+service-account*.json
+gcp-key*.json
+*.pem
+*.key
+
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.backup
+infra/terraform/.terraform.lock.hcl
+infra/terraform/terraform.tfvars
+infra/terraform/override.tf
+infra/terraform/override.tf.json
+infra/terraform/*_override.tf
+infra/terraform/*_override.tf.json
+
+# Node
+node_modules/
+.next/
+.nuxt/
+out/
+dist/
+.npm/
+*.local
+
+# Docker
+.dockerignore
+
+# IDEs
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+.DS_Store
+
+# Local test artifacts
+/tmp/
+tests/fixtures/generated/
+
+# Logs
+*.log
+logs/

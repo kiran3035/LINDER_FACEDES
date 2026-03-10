@@ -1,0 +1,186 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ---- Python Tests ----
+  python-tests:
+    name: Python Tests
+    runs-on: ubuntu-latest
+
+    services:
+      firestore:
+        image: gcr.io/google.com/cloudsdktool/cloud-sdk:emulators
+        ports:
+          - 8080:8080
+        env:
+          FIRESTORE_PROJECT_ID: test-project
+
+    env:
+      FIRESTORE_EMULATOR_HOST: localhost:8080
+      USE_LOCAL_STORAGE: "true"
+      LOCAL_STORAGE_PATH: /tmp/lindner-test-storage
+      JWT_SECRET_KEY: test-secret-key-for-ci-only-not-production
+      ENVIRONMENT: dev
+      LOG_FORMAT: text
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install shared packages
+        run: |
+          pip install \
+            packages/schemas \
+            packages/config \
+            packages/logging \
+            packages/auth \
+            packages/storage \
+            packages/connectors \
+            packages/parser \
+            packages/normalizer \
+            packages/dedupe \
+            packages/scoring \
+            packages/ai \
+            packages/alerts
+
+      - name: Install test dependencies
+        run: |
+          pip install pytest pytest-asyncio pytest-cov httpx
+          pip install -e apps/api
+          pip install -e apps/worker
+
+      - name: Run unit tests
+        run: |
+          pytest tests/unit -v --tb=short --cov=packages --cov-report=xml
+
+      - name: Run integration tests
+        run: |
+          pytest tests/integration -v --tb=short -x
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          file: ./coverage.xml
+
+  # ---- Dependency Security Scan ----
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pip-audit
+        run: pip install pip-audit
+
+      - name: Audit Python dependencies
+        run: |
+          pip-audit \
+            packages/schemas/pyproject.toml \
+            packages/auth/pyproject.toml \
+            apps/api/pyproject.toml \
+            --progress-spinner=off || true
+
+      - name: Run Bandit security linter
+        run: |
+          pip install bandit
+          bandit -r packages/ apps/ -ll -ii --skip B101 || true
+
+  # ---- Frontend Tests ----
+  frontend:
+    name: Frontend Build & Lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: apps/web/package.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Lint
+        run: npm run lint || true
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000
+
+  # ---- Docker Build Check ----
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build API image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build Worker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: apps/worker/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ---- Terraform Validate ----
+  terraform-validate:
+    name: Terraform Validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.6.0"
+
+      - name: Terraform Init (no backend)
+        working-directory: infra/terraform
+        run: terraform init -backend=false
+
+      - name: Terraform Validate
+        working-directory: infra/terraform
+        run: terraform validate
+
+      - name: Terraform Format Check
+        working-directory: infra/terraform
+        run: terraform fmt -check -recursive
